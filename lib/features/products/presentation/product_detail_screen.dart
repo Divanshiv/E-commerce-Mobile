@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:kalaah_mobile/core/theme/app_colors.dart';
 import 'package:kalaah_mobile/core/utils/formatters.dart';
+import 'package:kalaah_mobile/features/cart/data/cart_providers.dart';
 import 'package:kalaah_mobile/features/products/data/products_providers.dart';
 import 'package:kalaah_mobile/shared/widgets/error_display.dart';
 
@@ -369,18 +370,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ),
                     const SizedBox(width: 12),
                     // Add to cart
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: selectedSize == null
-                            ? () => Fluttertoast.showToast(
-                                  msg: 'Please select a size',
-                                )
-                            : () {
-                                Fluttertoast.showToast(
-                                  msg: 'Added to cart!',
-                                );
-                                // TODO: Integrate with cart provider
-                              },
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: selectedSize == null
+                              ? () => Fluttertoast.showToast(
+                                    msg: 'Please select a size',
+                                  )
+                              : () {
+                                  ref
+                                      .read(cartProvider.notifier)
+                                      .addItem(
+                                        productId: product.id,
+                                        size: selectedSize,
+                                        quantity: quantity,
+                                      );
+                                  Fluttertoast.showToast(
+                                    msg: 'Added to cart!',
+                                  );
+                                },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 16),
