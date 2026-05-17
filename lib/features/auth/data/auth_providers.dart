@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kalaah_mobile/features/auth/data/auth_repository.dart';
 import 'package:kalaah_mobile/features/auth/data/auth_state.dart';
 import 'package:kalaah_mobile/features/auth/models/user_model.dart';
+import 'package:kalaah_mobile/features/cart/data/cart_providers.dart';
+import 'package:kalaah_mobile/features/cart/data/cart_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository();
@@ -9,7 +11,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 final authStateProvider =
     StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.read(authRepositoryProvider));
+  return AuthNotifier(
+    ref.read(authRepositoryProvider),
+    ref.read(cartRepositoryProvider),
+  );
 });
 
 final currentUserProvider = Provider<User?>((ref) {
@@ -26,8 +31,10 @@ final isAuthenticatedProvider = Provider<bool>((ref) {
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _authRepository;
+  final CartRepository _cartRepository;
 
-  AuthNotifier(this._authRepository) : super(const AuthInitial()) {
+  AuthNotifier(this._authRepository, this._cartRepository)
+      : super(const AuthInitial()) {
     _checkAuthStatus();
   }
 
@@ -50,6 +57,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthLoading();
     try {
       final result = await _authRepository.login(email: email, password: password);
+      // Merge guest cart into server cart after successful login
+      await _cartRepository.migrateGuestCart();
       state = Authenticated(result.user);
     } catch (e) {
       state = AuthError(e.toString().replaceFirst('ApiException: ', ''));
@@ -68,6 +77,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         email: email,
         password: password,
       );
+      // Merge guest cart into server cart after successful signup
+      await _cartRepository.migrateGuestCart();
       state = Authenticated(result.user);
     } catch (e) {
       state = AuthError(e.toString().replaceFirst('ApiException: ', ''));

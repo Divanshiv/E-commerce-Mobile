@@ -148,4 +148,31 @@ class CartRepository {
     };
     await prefs.setString(AppConstants.guestCartKey, jsonEncode(simplified));
   }
+
+  /// Merges guest cart items into the server cart after login/signup.
+  /// Reads local guest cart, adds each item via API, then clears local storage.
+  Future<void> migrateGuestCart() async {
+    final guestCart = await _getGuestCart();
+    if (guestCart.items.isEmpty) return;
+
+    for (final item in guestCart.items) {
+      try {
+        await _apiClient.post(
+          ApiConstants.cartItems,
+          data: {
+            'productId': item.product.id,
+            'size': item.size,
+            'quantity': item.quantity,
+          },
+        );
+      } catch (_) {
+        // Skip items that fail — they'll be missing from server cart
+        // but won't block the merge for other items
+      }
+    }
+
+    // Clear guest cart after successful merge
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(AppConstants.guestCartKey);
+  }
 }
