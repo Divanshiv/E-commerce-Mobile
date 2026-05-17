@@ -3,9 +3,7 @@ import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 
 class KalaahApp extends StatelessWidget {
-  final bool isAuthenticated;
-
-  const KalaahApp({super.key, this.isAuthenticated = false});
+  const KalaahApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +11,7 @@ class KalaahApp extends StatelessWidget {
       title: 'Kalaah Studio',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      routerConfig: AppRouter.router(isAuthenticated: isAuthenticated),
+      routerConfig: AppRouter.router(),
     );
   }
 }
