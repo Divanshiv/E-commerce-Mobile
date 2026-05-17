@@ -17,6 +17,7 @@ class ProductsRepository {
     String? brand,
     String? sort,
     String? search,
+    List<String>? ids,
     int page = 1,
     int limit = 20,
   }) async {
@@ -28,6 +29,7 @@ class ProductsRepository {
     if (brand != null) queryParams['brand'] = brand;
     if (sort != null) queryParams['sort'] = sort;
     if (search != null) queryParams['search'] = search;
+    if (ids != null && ids.isNotEmpty) queryParams['ids'] = ids.join(',');
     queryParams['page'] = page;
     queryParams['limit'] = limit;
 
