@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:kalaah_mobile/core/theme/app_colors.dart';
+import 'package:kalaah_mobile/features/cart/data/cart_providers.dart';
 import 'package:kalaah_mobile/features/home/data/home_providers.dart';
+import 'package:kalaah_mobile/features/wishlist/data/wishlist_providers.dart';
 import 'package:kalaah_mobile/shared/widgets/error_display.dart';
 import 'package:kalaah_mobile/shared/widgets/product_card.dart';
 
@@ -32,19 +34,31 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.search_rounded),
             onPressed: () => context.push('/search'),
           ),
-          IconButton(
-            icon: Badge(
-              label: Text('0', style: TextStyle(fontSize: 10, color: Colors.white)),
-              child: const Icon(Icons.favorite_border),
-            ),
-            onPressed: () => context.push('/wishlist'),
+          Consumer(
+            builder: (context, ref, _) {
+              final count = ref.watch(wishlistCountProvider);
+              return IconButton(
+                icon: Badge(
+                  isLabelVisible: count > 0,
+                  label: Text('$count', style: const TextStyle(fontSize: 10, color: Colors.white)),
+                  child: const Icon(Icons.favorite_border),
+                ),
+                onPressed: () => context.push('/wishlist'),
+              );
+            },
           ),
-          IconButton(
-            icon: Badge(
-              label: Text('0', style: TextStyle(fontSize: 10, color: Colors.white)),
-              child: const Icon(Icons.shopping_bag_outlined),
-            ),
-            onPressed: () => context.push('/cart'),
+          Consumer(
+            builder: (context, ref, _) {
+              final count = ref.watch(cartItemCountProvider);
+              return IconButton(
+                icon: Badge(
+                  isLabelVisible: count > 0,
+                  label: Text('$count', style: const TextStyle(fontSize: 10, color: Colors.white)),
+                  child: const Icon(Icons.shopping_bag_outlined),
+                ),
+                onPressed: () => context.push('/cart'),
+              );
+            },
           ),
         ],
       ),
